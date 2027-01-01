@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUNLIGHT - Explore The Universe</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #020817;
+  color: white;
+  overflow-x: hidden;
+}
+
+/* ===== TRANG CHỦ ===== */
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+  background:
+    linear-gradient(#02081766,#020817aa),
+    url("./SUNLIGHT_background.webp") center/cover fixed;
+}
+
+.hero-inner h1 {
+  font-size: clamp(48px, 9vw, 90px);
+  letter-spacing: 10px;
+  text-shadow: 0 0 25px #168dff;
+}
+
+.hero-inner p {
+  margin: 20px 0 35px;
+  color: #a8d5ff;
+  letter-spacing: 5px;
+}
+
+.primary-btn {
+  padding: 16px 35px;
+  border: 1px solid #80caff;
+  border-radius: 40px;
+  color: white;
+  background: linear-gradient(135deg,#087bdb,#06346b);
+  box-shadow: 0 0 20px #168dff88;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transform-origin: center;
+  transition: .3s;
+}
+
+.primary-btn:hover {
+  box-shadow: 0 0 35px #168dff;
+  transform: scale(1.06);
+}
+
+/* ===== HIỆU ỨNG HÌNH THOI ===== */
+
+.primary-btn.diamond-collapse {
+  animation: buttonDiamond .40s
+    cubic-bezier(.7,0,.9,.4) forwards;
+  pointer-events: none;
+}
+
+@keyframes buttonDiamond {
+  0% {
+    transform: scale(1) rotate(0);
+    border-radius: 999px;
+    opacity: 1;
+  }
+
+  65% {
+    transform: scale(.72) rotate(35deg);
+    border-radius: 8px;
+  }
+
+  100% {
+    transform: scale(.08) rotate(45deg);
+    border-radius: 2px;
+    opacity: .2;
+  }
+}
+
+.warp-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.warp-transition.play {
+  display: block;
+}
+
+.warp-diamond {
+  position: absolute;
+  width: 160vmax;
+  height: 160vmax;
+  left: 50%;
+  top: 50%;
+
+  transform:
+    translate(-50%,-50%)
+    rotate(45deg)
+    scale(0);
+
+  /* Ánh sáng trắng xanh dịu, tránh phủ một lớp xanh gắt lên ảnh nền */
+  background: radial-gradient(
+    circle,
+    rgba(255,255,255,.96) 0%,
+    rgba(194,222,255,.88) 7%,
+    rgba(72,120,184,.72) 20%,
+    rgba(18,35,68,.52) 43%,
+    rgba(2,8,23,0) 72%
+  );
+
+  box-shadow: 0 0 55px rgba(180,215,255,.35);
+}
+
+.warp-transition.play .warp-diamond {
+  animation: diamondBlast 1.20s
+    cubic-bezier(.16,.8,.2,1) .35s forwards;
+}
+
+.warp-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(235,245,255,.72);
+  opacity: 0;
+}
+
+.warp-transition.play .warp-flash {
+  animation: warpFlash .50s ease-out 1.10s forwards;
+}
+
+@keyframes diamondBlast {
+  0% {
+    transform: translate(-50%,-50%)
+      rotate(45deg) scale(0);
+  }
+
+  45% {
+    transform: translate(-50%,-50%)
+      rotate(45deg) scale(.45);
+    filter: brightness(2);
+  }
+
+  100% {
+    transform: translate(-50%,-50%)
+      rotate(45deg) scale(1.8);
+    filter: brightness(1);
+  }
+}
+
+@keyframes warpFlash {
+  0% { opacity: 0; }
+  35% { opacity: .48; }
+  100% { opacity: 0; }
+}
+
+/* ===== TRANG KHÁM PHÁ ===== */
+
+.explore-page {
+  display: none;
+  min-height: 100vh;
+  color: white;
+
+  background:
+    linear-gradient(#02081799,#020817bb),
+    url("./SUNLIGHT_background.webp") center/cover fixed;
+
+  animation: pageAppear .50s ease;
+}
+
+.explore-page.open {
+  display: block;
+}
+
+@keyframes pageAppear {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.explore-header {
+  height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.back-arrow {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 40001;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #75bdff99;
+  border-radius: 50%;
+  color: white;
+  background: rgba(3, 24, 55, .86);
+  box-shadow: 0 0 16px #168dff44;
+  backdrop-filter: blur(10px);
+  font: 700 30px/1 Arial, sans-serif;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.back-arrow:hover {
+  background: #0b498b;
+  box-shadow: 0 0 22px #168dff88;
+  transform: translateX(-2px);
+}
+
+.explore-content {
+  max-width: 700px;
+  margin: 100px auto;
+  padding: 25px;
+  text-align: center;
+}
+
+.explore-content h1 {
+  font-size: clamp(30px,6vw,50px);
+  text-shadow: 0 0 20px #168dff;
+  margin: 15px 0;
+}
+
+.eyebrow {
+  color: #8bcaff;
+  letter-spacing: 4px;
+}
+
+.explore-content > p:not(.eyebrow) {
+  color: #b8d9fa;
+}
+
+/* ===== CÁC THẺ LIÊN KẾT ===== */
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 18px;
+  margin-top: 40px;
+}
+
+.menu-card {
+  padding: 35px 20px;
+  border: 1px solid #65b5ff88;
+  border-radius: 18px;
+  background: #06346bbd;
+  color: white;
+  text-decoration: none;
+  transition: .25s;
+  display: block;
+}
+
+.menu-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 0 30px #168dff88;
+  background: #0b498b;
+}
+
+.menu-card strong {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.menu-card span {
+  color: #b8d9fa;
+  font-size: 14px;
+}
+
+/* ===== ỦNG HỘ ===== */
+
+.support-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #000d;
+  backdrop-filter: blur(10px);
+}
+
+.support-modal.show {
+  display: flex;
+  animation: pageAppear .3s ease;
+}
+
+.support-dialog {
+  position: relative;
+  width: min(680px,100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #65b5ff99;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#061b3b,#020817);
+  box-shadow: 0 0 45px #168dff55;
+  text-align: center;
+}
+
+.support-dialog h2 {
+  margin: 15px 0 20px;
+  text-shadow: 0 0 18px #168dff;
+}
+
+.support-dialog iframe {
+  width: 100%;
+  height: min(60vh,500px);
+  border: 1px solid #65b5ff66;
+  border-radius: 12px;
+  background: #08152b;
+}
+
+.support-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #75bdff88;
+  border-radius: 50%;
+  background: #06346b;
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.drive-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: #9ed2ff;
+  text-decoration: none;
+}
+
+.notice {
+  margin-top: 25px;
+  color: #9bbbd9;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .explore-content {
+    margin: 55px auto;
+  }
+
+  .hero {
+    background-attachment: scroll;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ===== VIDEO CHUYỂN CẢNH SUNLIGHT ===== */
+#sunlightIntroVideo {
+  position: fixed;
+  inset: 0;
+  z-index: 30000;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #020817;
+}
+#sunlightIntroVideo.show {
+  display: block;
+}
+
+
+/* ===== ĐIỀU KHIỂN NHẠC + TOÀN MÀN HÌNH ===== */
+.site-controls {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 40000;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.site-control-btn {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid #75bdff99;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(3, 24, 55, .82);
+  box-shadow: 0 0 16px #168dff44;
+  backdrop-filter: blur(10px);
+  font: 600 13px Arial, sans-serif;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.site-control-btn:hover {
+  background: #0b498b;
+  box-shadow: 0 0 22px #168dff88;
+  transform: translateY(-1px);
+}
+.site-control-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .site-controls { top: 10px; right: 10px; gap: 6px; }
+  .site-control-btn { min-height: 38px; padding: 9px 11px; font-size: 12px; }
+  .back-arrow { top: 10px; left: 10px; width: 40px; height: 40px; font-size: 27px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ĐIỀU KHIỂN NHẠC VÀ TOÀN MÀN HÌNH -->
+<div class="site-controls" aria-label="Điều khiển website">
+  <button class="site-control-btn" id="musicToggle" type="button"
+          aria-label="Nhạc đang khởi động" aria-pressed="true" onclick="toggleMusic()">
+    ♫ Đang bật...
+  </button>
+  <button class="site-control-btn" id="fullscreenToggle" type="button"
+          aria-label="Bật toàn màn hình" onclick="toggleFullscreen()">
+    ⛶ Toàn màn hình
+  </button>
+</div>
+<audio id="sunlightMusic" preload="auto" autoplay loop>
+  <source src="./sunlight-music.mp3" type="audio/mpeg">
+</audio>
+
+
+<!-- TRANG CHỦ -->
+
+<section class="hero" id="homePage">
+  <div class="hero-inner">
+    <h1>SUNLIGHT</h1>
+    <p>EXPLORE THE UNIVERSE</p>
+
+    <button class="primary-btn" onclick="goExplore()">
+      KHÁM PHÁ NGAY →
+    </button>
+  </div>
+</section>
+
+
+<!-- VIDEO CHUYỂN CẢNH -->
+<video id="sunlightIntroVideo" playsinline preload="auto">
+  <source src="./0101.mp4" type="video/mp4">
+</video>
+
+<!-- HIỆU ỨNG CHUYỂN CẢNH DỰ PHÒNG -->
+
+<div class="warp-transition" id="warpTransition">
+  <div class="warp-diamond"></div>
+  <div class="warp-flash"></div>
+</div>
+
+<!-- TRANG KHÁM PHÁ -->
+
+<section id="explorePage" class="explore-page">
+
+  <button class="back-arrow" type="button" onclick="goHome()"
+          aria-label="Quay về trang chủ" title="Quay về trang chủ">‹</button>
+
+  <main class="explore-content">
+
+    <p class="eyebrow">SUNLIGHT · QUICK ACCESS</p>
+
+    <h1>LIÊN KẾT NHANH</h1>
+
+    <p>Chọn một mục bên dưới để tiếp tục.</p>
+
+    <div class="menu-grid">
+
+      <a class="menu-card"
+         href="https://t.me/sunlightmake_bot"
+         target="_blank"
+         rel="noopener noreferrer">
+
+        <strong>Vua</strong>
+        <span>Bot Telegram</span>
+
+      </a>
+
+      <a class="menu-card"
+         href="#"
+         onclick="openSupport(event)">
+
+        <strong>Ủng hộ</strong>
+        <span>Giúp admin thêm động lực</span>
+
+      </a>
+
+    </div>
+
+    <p class="notice">
+      SUNLIGHT · QUICK ACCESS
+    </p>
+
+  </main>
+</section>
+
+<!-- HỘP ỦNG HỘ -->
+
+<div class="support-modal"
+     id="supportModal"
+     onclick="closeSupport(event)">
+
+  <div class="support-dialog">
+
+    <button class="support-close"
+            onclick="closeSupport()">
+      ✕
+    </button>
+
+    <p class="eyebrow">SUNLIGHT · THANK YOU</p>
+
+    <h2>ỦNG HỘ SUNLIGHT</h2>
+
+    <iframe
+      src="https://drive.google.com/file/d/1X9uJ4EIcp_XhEx6seloaIIQtxGiAFAMd/preview"
+      title="Ảnh ủng hộ SUNLIGHT"
+      loading="lazy"
+      allow="autoplay">
+    </iframe>
+
+    <a class="drive-link"
+       href="https://drive.google.com/file/d/1X9uJ4EIcp_XhEx6seloaIIQtxGiAFAMd/view?usp=sharing"
+       target="_blank"
+       rel="noopener noreferrer">
+      Mở ảnh trên Google Drive ↗
+    </a>
+
+  </div>
+</div>
+
+<script>
+
+/* ===== NHẠC NỀN ===== */
+const sunlightAudio = document.getElementById("sunlightMusic");
+const sunlightMusicButton = document.getElementById("musicToggle");
+
+function setMusicButton(isPlaying) {
+  sunlightMusicButton.textContent = isPlaying ? "♫ Tắt nhạc" : "♫ Bật nhạc";
+  sunlightMusicButton.setAttribute("aria-label", isPlaying ? "Tắt nhạc" : "Phát nhạc");
+  sunlightMusicButton.setAttribute("aria-pressed", String(isPlaying));
+}
+
+// Tự thử phát khi trang mở. Trình duyệt có thể chặn âm thanh tự phát;
+// nếu bị chặn, nút sẽ chuyển về Bật nhạc để người dùng chạm một lần.
+window.addEventListener("load", async () => {
+  try {
+    await sunlightAudio.play();
+    setMusicButton(true);
+  } catch (error) {
+    setMusicButton(false);
+  }
+});
+
+sunlightAudio.addEventListener("play", () => setMusicButton(true));
+sunlightAudio.addEventListener("pause", () => setMusicButton(false));
+sunlightAudio.addEventListener("error", () => {
+  sunlightMusicButton.textContent = "♫ Lỗi file nhạc";
+  sunlightMusicButton.setAttribute("aria-label", "Không tải được file nhạc");
+  sunlightMusicButton.setAttribute("aria-pressed", "false");
+});
+
+async function toggleMusic() {
+  if (sunlightAudio.paused) {
+    try {
+      await sunlightAudio.play();
+      setMusicButton(true);
+    } catch (error) {
+      setMusicButton(false);
+    }
+  } else {
+    sunlightAudio.pause();
+    setMusicButton(false);
+  }
+}
+
+/* ===== TOÀN MÀN HÌNH ===== */
+async function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    // Một số trình duyệt hoặc chế độ nhúng không cho phép toàn màn hình.
+    console.warn("Trình duyệt không cho phép bật toàn màn hình.", error);
+  }
+}
+
+document.addEventListener("fullscreenchange", function () {
+  const button = document.getElementById("fullscreenToggle");
+  if (!button) return;
+  button.textContent = document.fullscreenElement ? "⛶ Thoát toàn màn hình" : "⛶ Toàn màn hình";
+  button.setAttribute("aria-label", document.fullscreenElement ? "Thoát toàn màn hình" : "Bật toàn màn hình");
+});
+
+/* ===== CHUYỂN TRANG VỚI HIỆU ỨNG HÌNH THOI ===== */
+
+let transitioning = false;
+
+function goExplore() {
+  if (transitioning) return;
+  transitioning = true;
+
+  const hero = document.getElementById("homePage");
+  const video = document.getElementById("sunlightIntroVideo");
+  const transition = document.getElementById("warpTransition");
+  let finished = false;
+
+  function openExplore() {
+    if (finished) return;
+    finished = true;
+    video.pause();
+    video.classList.remove("show");
+    hero.style.display = "none";
+    document.getElementById("explorePage").classList.add("open");
+    window.scrollTo(0, 0);
+    transitioning = false;
+  }
+
+  function fallback() {
+    if (finished) return;
+    video.pause();
+    video.classList.remove("show");
+    transition.classList.add("play");
+    setTimeout(openExplore, 1550);
+    setTimeout(() => transition.classList.remove("play"), 2000);
+  }
+
+  video.addEventListener("ended", openExplore, { once: true });
+  video.addEventListener("error", fallback, { once: true });
+
+  video.classList.add("show");
+  video.currentTime = 0;
+  const playPromise = video.play();
+
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(fallback);
+  }
+
+  // Fallback in case Google Drive does not stream the video correctly.
+  setTimeout(() => {
+    if (!finished && video.readyState < 2) fallback();
+  }, 5000);
+}
+
+/* ===== QUAY LẠI TRANG CHỦ ===== */
+
+function goHome() {
+
+  const introVideo = document.getElementById("sunlightIntroVideo");
+  introVideo.pause();
+  introVideo.classList.remove("show");
+
+  document.getElementById("explorePage")
+    .classList.remove("open");
+
+  document.getElementById("homePage")
+    .style.display = "flex";
+
+  window.scrollTo(0,0);
+}
+
+/* ===== HIỆN ẢNH ỦNG HỘ ===== */
+
+function openSupport(event) {
+
+  event.preventDefault();
+
+  const modal = document.getElementById("supportModal");
+
+  modal.classList.add("show");
+}
+
+/* ===== ĐÓNG ẢNH ỦNG HỘ ===== */
+
+function closeSupport(event) {
+
+  if (
+    event &&
+    event.target !== event.currentTarget &&
+    !event.target.classList.contains("support-close")
+  ) return;
+
+  document.getElementById("supportModal")
+    .classList.remove("show");
+}
+
+/* Đóng bằng phím ESC */
+
+document.addEventListener("keydown",function(event) {
+
+  if (event.key === "Escape") {
+    closeSupport();
+  }
+
+});
+
+</script>
+
+</body>
+</html>
