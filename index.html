@@ -398,10 +398,64 @@ body {
   display: block;
 }
 
+
+/* ===== ĐIỀU KHIỂN NHẠC + TOÀN MÀN HÌNH ===== */
+.site-controls {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 40000;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.site-control-btn {
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid #75bdff99;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(3, 24, 55, .82);
+  box-shadow: 0 0 16px #168dff44;
+  backdrop-filter: blur(10px);
+  font: 600 13px Arial, sans-serif;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.site-control-btn:hover {
+  background: #0b498b;
+  box-shadow: 0 0 22px #168dff88;
+  transform: translateY(-1px);
+}
+.site-control-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .site-controls { top: 10px; right: 10px; gap: 6px; }
+  .site-control-btn { min-height: 38px; padding: 9px 11px; font-size: 12px; }
+}
+
 </style>
 </head>
 
 <body>
+
+<!-- ĐIỀU KHIỂN NHẠC VÀ TOÀN MÀN HÌNH -->
+<div class="site-controls" aria-label="Điều khiển website">
+  <button class="site-control-btn" id="musicToggle" type="button"
+          aria-label="Phát nhạc" aria-pressed="false" onclick="toggleMusic()">
+    ♫ Bật nhạc
+  </button>
+  <button class="site-control-btn" id="fullscreenToggle" type="button"
+          aria-label="Bật toàn màn hình" onclick="toggleFullscreen()">
+    ⛶ Toàn màn hình
+  </button>
+</div>
+<audio id="sunlightMusic" preload="none" loop>
+  <source src="./sunlight-music.mp3" type="audio/mpeg">
+</audio>
+
 
 <!-- TRANG CHỦ -->
 
@@ -419,7 +473,7 @@ body {
 
 <!-- VIDEO CHUYỂN CẢNH -->
 <video id="sunlightIntroVideo" playsinline preload="auto">
-  <source src="./intro.mp4" type="video/mp4">
+  <source src="./0101.mp4" type="video/mp4">
 </video>
 
 <!-- HIỆU ỨNG CHUYỂN CẢNH DỰ PHÒNG -->
@@ -516,6 +570,49 @@ body {
 </div>
 
 <script>
+
+/* ===== NHẠC NỀN ===== */
+async function toggleMusic() {
+  const audio = document.getElementById("sunlightMusic");
+  const button = document.getElementById("musicToggle");
+  if (audio.paused) {
+    try {
+      await audio.play();
+      button.textContent = "♫ Tắt nhạc";
+      button.setAttribute("aria-label", "Tắt nhạc");
+      button.setAttribute("aria-pressed", "true");
+    } catch (error) {
+      button.textContent = "♫ Thử lại";
+      button.setAttribute("aria-label", "Phát nhạc (thử lại)");
+    }
+  } else {
+    audio.pause();
+    button.textContent = "♫ Bật nhạc";
+    button.setAttribute("aria-label", "Phát nhạc");
+    button.setAttribute("aria-pressed", "false");
+  }
+}
+
+/* ===== TOÀN MÀN HÌNH ===== */
+async function toggleFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch (error) {
+    // Một số trình duyệt hoặc chế độ nhúng không cho phép toàn màn hình.
+    console.warn("Trình duyệt không cho phép bật toàn màn hình.", error);
+  }
+}
+
+document.addEventListener("fullscreenchange", function () {
+  const button = document.getElementById("fullscreenToggle");
+  if (!button) return;
+  button.textContent = document.fullscreenElement ? "⛶ Thoát toàn màn hình" : "⛶ Toàn màn hình";
+  button.setAttribute("aria-label", document.fullscreenElement ? "Thoát toàn màn hình" : "Bật toàn màn hình");
+});
 
 /* ===== CHUYỂN TRANG VỚI HIỆU ỨNG HÌNH THOI ===== */
 
